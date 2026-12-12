@@ -228,7 +228,9 @@ publishMods {
 			}
 			optional {
 				slug = "worldedit"
-				version = project.worldedit_dependency_modrinth
+				if (project.worldedit_dependency_modrinth) {
+					version = project.worldedit_dependency_modrinth
+				}
 			}
 			additionalFile(sourcesJar.archiveFile) {
 				type = SOURCES_JAR
