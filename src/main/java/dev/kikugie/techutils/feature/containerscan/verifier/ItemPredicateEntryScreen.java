@@ -101,10 +101,10 @@ public class ItemPredicateEntryScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, TITLE, this.width / 2, 20, 16777215);
 		graphics.text(this.font, INPUT_TEXT, this.width / 2 - 150 + 1, 40, 10526880);
-		this.consoleCommandTextField.extractRenderState(graphics, mouseX, mouseY, delta);
+		this.consoleCommandTextField.extractRenderState(graphics);
 	}
 }

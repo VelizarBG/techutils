@@ -1,6 +1,5 @@
 package dev.kikugie.techutils.feature.worldedit;
 
-import com.mojang.brigadier.CommandDispatcher;
 import dev.kikugie.techutils.TechUtilsMod;
 import dev.kikugie.techutils.config.WorldEditConfigs;
 import dev.kikugie.techutils.util.ResponseMuffler;
@@ -8,11 +7,12 @@ import dev.kikugie.techutils.util.ValidBox;
 import fi.dy.masa.litematica.data.DataManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -48,8 +48,12 @@ public class WorldEditSync {
 		this.worldEditConnected = true;
 	}
 
-	public void onCommandTreePacket(CommandDispatcher<SharedSuggestionProvider> dispatcher) {
-		this.commandAvailable = dispatcher.findNode(List.of("/pos1")) != null;
+	public void onCommandTreePacket(SuggestionBox commandSuggestions) {
+		ClientPacketListener connection = client.getConnection();
+		if (connection == null)
+			return;
+		SuggestionContext suggestionsProvider = connection.getSuggestionsProvider();
+		this.commandAvailable = commandSuggestions.verifyCommand("/pos1", suggestionsProvider, suggestionsProvider) == SuggestionBox.CommandCheckResult.NO_ISSUES;
 	}
 
 	private void disableNeighborUpdates() {

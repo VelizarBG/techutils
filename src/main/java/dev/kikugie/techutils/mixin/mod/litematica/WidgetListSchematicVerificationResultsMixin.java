@@ -39,18 +39,22 @@ public abstract class WidgetListSchematicVerificationResultsMixin extends Widget
 	}
 
 	@Inject(method = "drawContents", at = @At("RETURN"))
-	private void tryDrawSelectedWrongInventory(GuiContext ctx, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+	private void tryDrawSelectedWrongInventory(GuiContext ctx, CallbackInfo ci) {
 		var selectedInventoryMismatches = getSelectedInventoryMismatches();
 		if (selectedInventoryMismatches.isEmpty()) {
 			return;
 		}
 
-		listWidgets.stream()
+		widgets.stream()
+			.<WidgetSchematicVerificationResult>mapMulti((w, consumer) -> {
+				if (w instanceof WidgetSchematicVerificationResult resW)
+					consumer.accept(resW);
+			})
 			.filter(w -> w.getEntry() instanceof BlockMismatchEntry bme
-				&& bme.blockMismatch != null && bme.blockMismatch.mismatchType() == WRONG_INVENTORIES
+				&& bme.blockMismatch() != null && bme.blockMismatch().mismatchType() == WRONG_INVENTORIES
 			)
-			.max(Comparator.comparingInt(w -> selectedInventoryMismatches.indexOf(w.getEntry().blockMismatch)))
-			.ifPresent(w -> w.postRenderHovered(ctx, mouseX, mouseY, true));
+			.max(Comparator.comparingInt(w -> selectedInventoryMismatches.indexOf(w.getEntry().blockMismatch())))
+			.ifPresent(w -> w.postRenderHovered(ctx, true));
 	}
 
 	@Unique

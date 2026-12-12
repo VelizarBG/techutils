@@ -34,6 +34,7 @@
     "depends": {
         "fabricloader": "${loader_dependency}",
         "minecraft": "${minecraft_dependency}",
+        "fabric-api": "*",
         "malilib": "${malilib_dependency}",
         "litematica": "${litematica_dependency}"
     },

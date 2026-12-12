@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,8 +26,8 @@ import java.util.Map;
 public class GuiSchematicLoad$ButtonListenerMixin {
 	@Shadow @Final private GuiSchematicLoad gui;
 
-	@Inject(method = "actionPerformedWithButton", at = @At(value = "FIELD", target = "Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;LOAD_SCHEMATIC:Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;", opcode = Opcodes.GETSTATIC))
-	private void replaceItemPredicatesWithPlaceholders(CallbackInfo ci, @Local(name = "schematic") LitematicaSchematic schematic) {
+	@Inject(method = "handleAction", at = @At(value = "FIELD", target = "Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;LOAD_SCHEMATIC:Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;", opcode = Opcodes.GETSTATIC))
+	private void replaceItemPredicatesWithPlaceholders(CallbackInfoReturnable<?> cir, @Local(name = "schematic") LitematicaSchematic schematic) {
 		if (!LitematicConfigs.REPLACE_ITEM_PREDICATES_WITH_PLACEHOLDERS.getBooleanValue()) {
 			return;
 		}

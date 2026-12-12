@@ -43,7 +43,7 @@ public class GuiSchematicManagerMixin {
 	@Definition(id = "getDirectory", method = "Lfi/dy/masa/malilib/gui/widgets/WidgetFileBrowserBase$DirectoryEntry;getDirectory()Ljava/nio/file/Path;")
 	@Definition(id = "resolve", method = "Ljava/nio/file/Path;resolve(Ljava/lang/String;)Ljava/nio/file/Path;")
 	@Expression("?.getDirectory().resolve('thumb.png')")
-	@ModifyExpressionValue(method = "actionPerformedWithButton", at = @At("MIXINEXTRAS:EXPRESSION"))
+	@ModifyExpressionValue(method = "handleAction", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private Path pickCustomImage(Path original, @Share("pickingCustomImage") LocalBooleanRef pickingCustomImage) {
 		pickingCustomImage.set(true);
 
@@ -84,19 +84,19 @@ public class GuiSchematicManagerMixin {
 		}
 	}
 
-	@Redirect(method = "actionPerformedWithButton",
-		at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/gui/GuiBase;isShiftDown()Z"))
+	@Redirect(method = "handleAction",
+		at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/util/input/InputUtils;isShiftDown()Z"))
 	private boolean dontRequireShift() {
 		return true;
 	}
 
-	@Redirect(method = "actionPerformedWithButton",
-		at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/gui/GuiBase;isAltDown()Z"))
+	@Redirect(method = "handleAction",
+		at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/util/input/InputUtils;isAltDown()Z"))
 	private boolean dontRequireAlt() {
 		return true;
 	}
 
-	@WrapWithCondition(method = "actionPerformedWithButton",
+	@WrapWithCondition(method = "handleAction",
 		slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=Image 'thumb.png' not found")),
 		at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/util/InfoUtils;showGuiAndInGameMessage(Lfi/dy/masa/malilib/gui/Message$MessageType;Ljava/lang/String;[Ljava/lang/Object;)V", ordinal = 0)
 	)

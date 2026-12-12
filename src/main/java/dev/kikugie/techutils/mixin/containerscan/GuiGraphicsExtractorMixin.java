@@ -3,12 +3,12 @@ package dev.kikugie.techutils.mixin.containerscan;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.kikugie.techutils.feature.containerscan.verifier.InventoryOverlay;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.util.ARGB;
@@ -41,7 +41,7 @@ public class GuiGraphicsExtractorMixin {
 
 	@WrapMethod(method = "innerFill")
 	private void fillWithTransparency(
-		RenderPipeline pipeline, TextureSetup textureSetup, int x1, int y1, int x2, int y2, int color, Integer color2, Operation<Void> original
+		GuiPipeline pipeline, TextureSetup textureSetup, int x1, int y1, int x2, int y2, int color, Integer color2, Operation<Void> original
 	) {
 		if (InventoryOverlay.isRenderingTransparentItem) {
 			color = ARGB.color(Math.round(ARGB.alpha(color) * InventoryOverlay.MISSING_ITEM_ALPHA), color);
@@ -53,12 +53,12 @@ public class GuiGraphicsExtractorMixin {
 		original.call(pipeline, textureSetup, x1, y1, x2, y2, color, color2);
 	}
 
-	@WrapMethod(method = "innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V")
+	@WrapMethod(method = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V")
 	private void quadWithTransparency(
-		RenderPipeline pipeline, GpuTextureView atlasTexture, GpuSampler sampler, int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1, int color, Operation<Void> original
+		GuiPipeline pipeline, GpuTextureView atlasTexture, GpuSampler sampler, int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1, int color, Operation<Void> original
 	) {
 		if (InventoryOverlay.isRenderingTransparentItem) {
-			var colorTargetState = pipeline.getColorTargetStates().getFirst();
+			var colorTargetState = pipeline.pipeline().getColorTargetStates().getFirst();
 			if (colorTargetState != null && colorTargetState.blendFunction().isPresent()
 				&& colorTargetState.blendFunction().get().alpha().destFactor() == BlendFactor.ZERO
 			) {

@@ -7,12 +7,11 @@
     ],
     "client": [
         "compactscoreboard.HudMixin",
-        "containerscan.AbstractContainerScreenMixin",
-        "containerscan.CrafterScreenMixin",
         "containerscan.GuiGraphicsExtractorMixin",
         "containerscan.GuiRendererMixin",
         "containerscan.GuiMixin",
         "containerscan.MultiPlayerGameModeMixin",
+        "containerscan.SlotWidgetMixin",
         "mod.fapi.ClientPlayNetworkAddonMixin",
         "mod.litematica.BlockMismatchMixin",
         "mod.litematica.GuiSchematicLoad$ButtonListenerMixin",
@@ -33,7 +32,7 @@
         "mod.litematica.WidgetSchematicVerificationResultMixin",
         "mod.malilib.GuiContextMixin",
         "mod.malilib.InventoryOverlayMixin",
-        "worldeditsync.ClientPacketListenerMixin",
+        "worldeditsync.ClientCommonPacketListenerImplMixin",
         "worldeditsync.FabricCUIPacketHandlerMixin"
     ],
     "injectors": {

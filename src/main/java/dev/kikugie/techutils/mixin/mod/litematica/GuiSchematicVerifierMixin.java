@@ -138,7 +138,7 @@ public abstract class GuiSchematicVerifierMixin {
 
 		@Shadow @Final private GuiSchematicVerifier parent;
 
-		@ModifyExpressionValue(method = "actionPerformedWithButton", at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/GuiSchematicVerifier$ButtonListener$Type;ordinal()I", ordinal = 0))
+		@ModifyExpressionValue(method = "handleAction", at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/GuiSchematicVerifier$ButtonListener$Type;ordinal()I", ordinal = 0))
 		private int addWrongInventoriesMap(int ordinal) throws InvocationTargetException, IllegalAccessException {
 			if (ordinal == SET_RESULT_MODE_WRONG_INVENTORIES.ordinal()) {
 				SET_RESULT_MODE.invoke(parent, SchematicVerifierExtension.WRONG_INVENTORIES);

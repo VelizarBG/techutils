@@ -5,7 +5,6 @@ import dev.kikugie.techutils.feature.containerscan.LinkedStorageEntry;
 import dev.kikugie.techutils.feature.containerscan.verifier.BlockMismatchExtension;
 import fi.dy.masa.litematica.gui.GuiSchematicVerifier;
 import fi.dy.masa.litematica.gui.widgets.WidgetSchematicVerificationResult;
-import fi.dy.masa.litematica.render.OverlayRenderer;
 import fi.dy.masa.litematica.render.RenderUtils;
 import fi.dy.masa.litematica.util.BlockInfoAlignment;
 import fi.dy.masa.malilib.gui.LeftRight;
@@ -15,7 +14,6 @@ import fi.dy.masa.malilib.render.InventoryOverlay;
 import fi.dy.masa.malilib.render.InventoryOverlay.InventoryProperties;
 import fi.dy.masa.malilib.render.InventoryOverlayContext;
 import fi.dy.masa.malilib.render.InventoryOverlayType;
-import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.game.BlockUtils;
@@ -52,20 +50,20 @@ public abstract class WidgetSchematicVerificationResultMixin<InventoryBE extends
 	private dev.kikugie.techutils.feature.containerscan.verifier.InventoryOverlay infoOverlay;
 
 	@WrapWithCondition(method = "postRenderHovered", at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/widgets/WidgetSchematicVerificationResult$BlockMismatchInfo;render(Lfi/dy/masa/malilib/render/GuiContext;II)V", remap = true))
-	private boolean renderInventoryOverlayIfNecessary(WidgetSchematicVerificationResult.BlockMismatchInfo instance, GuiContext ctx, int x, int y, GuiContext unused, int mouseX, int mouseY, boolean selected) {
+	private boolean renderInventoryOverlayIfNecessary(WidgetSchematicVerificationResult.BlockMismatchInfo instance, GuiContext ctx, int x, int y, GuiContext unused, boolean selected) {
 		//noinspection unchecked
-		var inventories = mismatchEntry.blockMismatch == null ? null : ((BlockMismatchExtension<InventoryBE>) (Object) mismatchEntry.blockMismatch).getInventories$techutils();
+		var inventories = mismatchEntry.blockMismatch() == null ? null : ((BlockMismatchExtension<InventoryBE>) (Object) mismatchEntry.blockMismatch()).getInventories$techutils();
 		if (inventories == null) {
 			return true;
 		}
 
+		boolean skipTooltip = false;
 		if (shouldRenderAsSelected()) {
 			if (!selected) {
 				return false;
 			}
 		} else {
-			mouseX = 0;
-			mouseY = 0;
+			skipTooltip = true;
 		}
 
 		InventoryBE left = inventories.getLeft();
@@ -76,16 +74,16 @@ public abstract class WidgetSchematicVerificationResultMixin<InventoryBE extends
 
 		delayRenderingHoveredStack = true;
 
-		renderInventoryOverlay(ctx, BlockInfoAlignment.CENTER, LeftRight.LEFT, 0, left, mouseX, mouseY);
+		renderInventoryOverlay(ctx, BlockInfoAlignment.CENTER, LeftRight.LEFT, 0, left);
 
 		infoOverlayInstance = infoOverlay;
-		renderInventoryOverlay(ctx, BlockInfoAlignment.CENTER, LeftRight.RIGHT, 0, right, mouseX, mouseY);
+		renderInventoryOverlay(ctx, BlockInfoAlignment.CENTER, LeftRight.RIGHT, 0, right);
 		infoOverlayInstance = null;
 
 		delayRenderingHoveredStack = false;
 
-		if (hoveredStackToRender != null) {
-			InventoryOverlay.renderStackToolTipStyled(ctx, mouseX, mouseY, hoveredStackToRender);
+		if (!skipTooltip && hoveredStackToRender != null) {
+			InventoryOverlay.renderStackToolTipStyled(ctx, ctx.mouseX(), ctx.mouseY(), hoveredStackToRender);
 			hoveredStackToRender = null;
 		}
 
@@ -97,8 +95,7 @@ public abstract class WidgetSchematicVerificationResultMixin<InventoryBE extends
 	 */
 	@Unique
 	private int renderInventoryOverlay(GuiContext guiCtx, BlockInfoAlignment align, LeftRight side,
-									   int offY, InventoryBE inventoryBE,
-									   double mouseX, double mouseY)
+									   int offY, InventoryBE inventoryBE)
 	{
 		var nbt = DataConverterNbt.fromVanillaCompound(inventoryBE.saveWithFullMetadata(mc.level.registryAccess()));
 		InventoryOverlayContext ctx = new InventoryOverlayContext(InventoryOverlay.getBestInventoryType(inventoryBE, nbt), inventoryBE, inventoryBE, null, nbt, null);
@@ -123,48 +120,14 @@ public abstract class WidgetSchematicVerificationResultMixin<InventoryBE extends
 					disabledSlots = BlockUtils.getDisabledSlots(cbe);
 				}
 
-				return renderInventoryOverlay(guiCtx, align, side, offY, ctx.inv(), ctx.type(), props, disabledSlots, mouseX, mouseY);
+				return RenderUtils.renderInventoryOverlay(guiCtx, align, side, offY, ctx.inv(), ctx.type(), props, disabledSlots);
 			}
 			else
 			{
-				return renderInventoryOverlay(guiCtx, align, side, offY, ctx.inv(), ctx.type(), props, Set.of(), mouseX, mouseY);
+				return RenderUtils.renderInventoryOverlay(guiCtx, align, side, offY, ctx.inv(), ctx.type(), props, Set.of());
 			}
 		}
 
 		return 0;
-	}
-
-	/**
-	 * Basically a clone of {@link RenderUtils#renderInventoryOverlay(GuiContext, BlockInfoAlignment, LeftRight, int, Container, InventoryOverlayType, InventoryProperties, Set)}
-	 */
-	@Unique
-	private static int renderInventoryOverlay(GuiContext ctx, BlockInfoAlignment align, LeftRight side, int offY, Container inv, InventoryOverlayType type, InventoryProperties props, Set<Integer> disabledSlots,
-											  double mouseX, double mouseY)
-	{
-		int xInv = 0;
-		int yInv = 0;
-		int compatShift = OverlayRenderer.calculateCompatYShift();
-
-		yInv = switch (align)
-		{
-			case CENTER ->
-			{
-				xInv = GuiUtils.getScaledWindowWidth() / 2 - (props.width / 2);
-				yield GuiUtils.getScaledWindowHeight() / 2 - props.height - offY;
-			}
-			case TOP_CENTER ->
-			{
-				xInv = GuiUtils.getScaledWindowWidth() / 2 - (props.width / 2);
-				yield offY + compatShift;
-			}
-		};
-
-		if      (side == LeftRight.LEFT)  { xInv -= (props.width / 2 + 4); }
-		else if (side == LeftRight.RIGHT) { xInv += (props.width / 2 + 4); }
-
-		InventoryOverlay.renderInventoryBackground(ctx, type, xInv, yInv, props.slotsPerRow, props.totalSlots);
-		InventoryOverlay.renderInventoryStacks(ctx, type, inv, xInv + props.slotOffsetX, yInv + props.slotOffsetY, props.slotsPerRow, 0, inv.getContainerSize(), disabledSlots, mouseX, mouseY);
-
-        return props.height + compatShift;
 	}
 }
