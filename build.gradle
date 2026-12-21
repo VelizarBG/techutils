@@ -98,20 +98,21 @@ repositories {
 
 afterEvaluate {
 	loom.runs.configureEach {
-		vmArgs(
-				"-Xmx4G",
-				// JRE with DCEVM required https://github.com/JetBrains/JetBrainsRuntime/releases
-				"-XX:+AllowEnhancedClassRedefinition",
-				// Useful for hotswaps https://stackoverflow.com/a/46495011
-				"-XX:ReservedCodeCacheSize=1G",
-				// https://gist.github.com/maityyy/3dbcd558d58a6412c3a2a38c72706e8e
-				"-javaagent:${ configurations.compileClasspath.find { it.name.contains("sponge-mixin") } }"
+		// Needed for hotswapping mixins
+		mixinAgent = true
+
+		jvmArguments.addAll(
+			"-Xmx4G",
+			// JRE with DCEVM required https://github.com/JetBrains/JetBrainsRuntime/releases
+			"-XX:+AllowEnhancedClassRedefinition",
+			// Useful for hotswaps https://stackoverflow.com/a/46495011
+			"-XX:ReservedCodeCacheSize=1G"
 		)
 
 		// https://github.com/SpongePowered/Mixin/wiki/Mixin-Java-System-Properties
-		property "mixin.debug.export=true" // export classes with all mixin changes to run/.mixin.out
+		systemProperties.put "mixin.debug.export", "true" // export classes with all mixin changes to run/.mixin.out
 
-		//programArgs "--username=VelizarBG", "--uuid=2990d3e0-928c-49a8-a1f0-3c6931f931fb"
+		//programArguments.addAll "--username=VelizarBG", "--uuid=2990d3e0-928c-49a8-a1f0-3c6931f931fb"
 	}
 }
 
@@ -227,7 +228,9 @@ publishMods {
 			}
 			optional {
 				slug = "worldedit"
-				version = project.worldedit_dependency_modrinth
+				if (project.worldedit_dependency_modrinth) {
+					version = project.worldedit_dependency_modrinth
+				}
 			}
 			additionalFile(sourcesJar.archiveFile) {
 				type = SOURCES_JAR
