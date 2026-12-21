@@ -112,7 +112,7 @@ public abstract class GuiSchematicVerifierMixin {
 	@ModifyExpressionValue(method = "createButton", at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/gui/GuiSchematicVerifier$ButtonListener$Type;ordinal()I", ordinal = 0))
 	private int addWrongInventoriesMap(int ordinal, @Local(name = "enabled") LocalBooleanRef enabled, @Local(name = "label") LocalRef<String> label) {
 		if (ordinal == SET_RESULT_MODE_WRONG_INVENTORIES.ordinal()) {
-			label.set(SchematicVerifierExtension.WRONG_INVENTORIES.getDisplayname());
+			label.set(SchematicVerifierExtension.WRONG_INVENTORIES.getDisplayName());
 			enabled.set(resultMode != SchematicVerifierExtension.WRONG_INVENTORIES);
 		}
 		return ordinal;

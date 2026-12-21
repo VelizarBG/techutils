@@ -9,6 +9,6 @@ public enum SchematicVerifier$MismatchTypeMixin {
 	TECHUTILS_WRONG_INVENTORIES(0xFF0000, "litematica.gui.label.schematic_verifier_display_type.wrong_inventories", "§4");
 
 	@Shadow
-	SchematicVerifier$MismatchTypeMixin(int color, String unlocName, String colorCode) {
+	SchematicVerifier$MismatchTypeMixin(int color, String unlockName, String colorCode) {
 	}
 }

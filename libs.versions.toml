@@ -1,28 +1,28 @@
 [versions]
-minecraft                    = "26.4"
+minecraft                    = "26.4.1"
 fabric-loader                = { strictly = "0.20.1" }
-fabric-api                   = { strictly = "0.169.3+26.4" }
+fabric-api                   = { strictly = "0.170.0+26.4.1" }
 modmenu                      = "22.0.0-rc.1"
-malilib                      = { strictly = "0.31.0" }
-litematica                   = "0.30.0"
-tweakeroo                    = "0.31.0"
-worldedit                    = "7.4.7-20261212.064854-3"
+malilib                      = { strictly = "0.31.1" }
+litematica                   = "0.30.2"
+tweakeroo                    = "0.31.2"
+worldedit                    = "7.4.7-20261213.034951-4"
 worldeditcui-protocol-common = "4.0.3"
 worldeditcui-protocol-fabric = "4.0.3"
 
 # Plugins
-fabric-loom = "1.20.1"
+fabric-loom = "1.20.2"
 mod-publish = "2.2.+"
 
 [libraries]
-minecraft     = { module = "com.mojang:minecraft"                         , version.ref = "minecraft"     }
-fabric-loader = { module = "net.fabricmc:fabric-loader"                   , version.ref = "fabric-loader" }
-fabric-api    = { module = "net.fabricmc.fabric-api:fabric-api"           , version.ref = "fabric-api"    }
-modmenu       = { module = "com.terraformersmc:modmenu"                   , version.ref = "modmenu"       }
-malilib       = { module = "fi.dy.masa.malilib:malilib-fabric-26.4"       , version.ref = "malilib"       }
-litematica    = { module = "fi.dy.masa.litematica:litematica-fabric-26.4" , version.ref = "litematica"    }
-tweakeroo     = { module = "fi.dy.masa.tweakeroo:tweakeroo-fabric-26.4"   , version.ref = "tweakeroo"     }
-worldedit     = { module = "com.sk89q.worldedit:worldedit-fabric-mc26.4"  , version.ref = "worldedit"     }
+minecraft     = { module = "com.mojang:minecraft"                           , version.ref = "minecraft"     }
+fabric-loader = { module = "net.fabricmc:fabric-loader"                     , version.ref = "fabric-loader" }
+fabric-api    = { module = "net.fabricmc.fabric-api:fabric-api"             , version.ref = "fabric-api"    }
+modmenu       = { module = "com.terraformersmc:modmenu"                     , version.ref = "modmenu"       }
+malilib       = { module = "fi.dy.masa.malilib:malilib-fabric-26.4.1"       , version.ref = "malilib"       }
+litematica    = { module = "fi.dy.masa.litematica:litematica-fabric-26.4.1" , version.ref = "litematica"    }
+tweakeroo     = { module = "fi.dy.masa.tweakeroo:tweakeroo-fabric-26.4.1"   , version.ref = "tweakeroo"     }
+worldedit     = { module = "com.sk89q.worldedit:worldedit-fabric-mc26.4"    , version.ref = "worldedit"     }
 
 [libraries.worldeditcui-protocol-common]
 module = "org.enginehub.worldeditcui-protocol:worldeditcui-protocol-common-mc26.4"
