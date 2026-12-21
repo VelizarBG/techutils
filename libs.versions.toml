@@ -1,17 +1,17 @@
 [versions]
 minecraft                    = "26.3"
 fabric-loader                = { strictly = "0.19.5" }
-fabric-api                   = { strictly = "0.161.0+26.3" }
+fabric-api                   = { strictly = "0.170.0+26.3" }
 modmenu                      = "21.0.0"
-malilib                      = { strictly = "0.30.2" }
-litematica                   = "0.29.1"
-tweakeroo                    = "0.30.0"
+malilib                      = { strictly = "0.30.3" }
+litematica                   = "0.29.2"
+tweakeroo                    = "0.30.2"
 worldedit                    = "7.4.6"
 worldeditcui-protocol-common = "4.0.3"
 worldeditcui-protocol-fabric = "4.0.3"
 
 # Plugins
-fabric-loom = "1.17.20"
+fabric-loom = "1.20.2"
 mod-publish = "2.2.+"
 
 [libraries]
