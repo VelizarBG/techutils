@@ -3,9 +3,9 @@ minecraft             = "1.21.11"
 fabric-loader         = { strictly = "0.19.5" }
 fabric-api            = { strictly = "0.141.7+1.21.11" }
 modmenu               = "17.0.0-beta.1"
-malilib               = { strictly = "0.27.21" }
-litematica            = "0.26.17"
-tweakeroo             = "0.27.16"
+malilib               = { strictly = "0.27.22" }
+litematica            = "0.26.18"
+tweakeroo             = "0.27.17"
 worldedit             = "7.4.2"
 worldeditcui-protocol = "4.0.2"
 

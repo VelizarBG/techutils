@@ -10,6 +10,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -21,13 +22,16 @@ import static dev.kikugie.techutils.feature.containerscan.verifier.InventoryOver
 
 @Mixin(value = fi.dy.masa.malilib.render.InventoryOverlay.class)
 public class InventoryOverlayMixin {
-	@WrapOperation(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"))
+	@Shadow
+	private static ItemStack hoveredStack;
+
+	@WrapOperation(method = {"renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"))
 	private static ItemStack shareSlotIndex(Container instance, int i, Operation<ItemStack> original, @Share("slotIndex") LocalIntRef slotIndex) {
 		slotIndex.set(i);
 		return original.call(instance, i);
 	}
 
-	@WrapOperation(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackAt(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/item/ItemStack;FFFDD)V"))
+	@WrapOperation(method = {"renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V"}, at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackAt(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/item/ItemStack;FFFDD)V"))
 	private static void drawOverlay(GuiContext ctx, ItemStack stack, float x, float y, float scale, double mouseX, double mouseY, Operation<Void> original, @Share("slotIndex") LocalIntRef slotIndex) {
 		if (infoOverlayInstance != null) {
 			stack = infoOverlayInstance.drawStackInternal(ctx, new Slot(null, slotIndex.get(), (int) x, (int) y), stack);
@@ -40,15 +44,17 @@ public class InventoryOverlayMixin {
 		}
 	}
 
-	@Redirect(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"))
+	@Redirect(method = "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"))
 	private static boolean allowDrawingEmptySlots(ItemStack instance) {
 		return false;
 	}
 
-	@WrapWithCondition(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackToolTipStyled(Lfi/dy/masa/malilib/render/GuiContext;IILnet/minecraft/world/item/ItemStack;)V"))
-	private static boolean delayRenderingHoveredStack(GuiContext ctx, int x, int y, ItemStack stack) {
+	@WrapWithCondition(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderHoveredStack(Lfi/dy/masa/malilib/render/GuiContext;DD)V"))
+	private static boolean delayRenderingHoveredStack(GuiContext ctx, double mouseX, double mouseY) {
 		if (delayRenderingHoveredStack) {
-			hoveredStackToRender = stack;
+			if (hoveredStack != null)
+				hoveredStackToRender = hoveredStack;
+			hoveredStack = null;
 			return false;
 		}
 		return true;
