@@ -26,8 +26,8 @@ import java.util.Map;
 public class GuiSchematicLoad$ButtonListenerMixin {
 	@Shadow @Final private GuiSchematicLoad gui;
 
-	@Inject(method = "handleAction", at = @At(value = "FIELD", target = "Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;LOAD_SCHEMATIC:Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;", opcode = Opcodes.GETSTATIC))
-	private void replaceItemPredicatesWithPlaceholders(CallbackInfoReturnable<?> cir, @Local(name = "schematic") LitematicaSchematic schematic) {
+	@Inject(method = "schematicLoadPostAction", at = @At(value = "FIELD", target = "Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;LOAD_SCHEMATIC:Lfi/dy/masa/litematica/gui/GuiSchematicLoad$ButtonListener$Type;", opcode = Opcodes.GETSTATIC))
+	private void replaceItemPredicatesWithPlaceholders(CallbackInfoReturnable<?> ci, @Local(name = "schematic", argsOnly = true) LitematicaSchematic schematic) {
 		if (!LitematicConfigs.REPLACE_ITEM_PREDICATES_WITH_PLACEHOLDERS.getBooleanValue()) {
 			return;
 		}
